@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131d">
+<title>Down Chat</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1018;--panel:#171c29;--panel2:#222a3b;--text:#f4f5fb;--muted:#9ba6ba;--accent:#8b7cff;--line:#2b3448}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:520px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 16px 105px}
+header{height:76px;display:flex;align-items:center;justify-content:space-between}.logo{font-size:25px;font-weight:850;letter-spacing:-1px}.logo span{color:var(--accent)}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#48c6c8);font-weight:800}
+.page{display:none}.page.active{display:block}h1{font-size:28px;margin:12px 0 5px}.sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.search{width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);font-size:16px;margin-bottom:10px}
+.section{font-size:12px;font-weight:750;letter-spacing:.1em;color:var(--muted);margin:23px 3px 10px;text-transform:uppercase}
+.chat{display:flex;align-items:center;gap:12px}.person{width:48px;height:48px;border-radius:16px;background:var(--panel2);display:grid;place-items:center;font-size:22px;flex-shrink:0}.chat-info{flex:1;min-width:0}.chat-info b{display:block;margin-bottom:5px}.chat-info small,.muted{color:var(--muted);font-size:13px}
+.primary,.secondary{border:0;border-radius:13px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{width:100%;background:var(--accent);color:white}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.primary:disabled{opacity:.55;cursor:default}
+.notice{background:#1a2130;border:1px solid var(--line);border-radius:13px;padding:12px;color:var(--muted);font-size:12px;line-height:1.5;margin-top:13px}
+.bottom{position:fixed;z-index:4;bottom:0;left:0;right:0;padding:9px 5px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;background:#111622f2;border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+.bottom button{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:8px 12px;min-width:67px;font-size:11px;cursor:pointer}.bottom button.active{background:#2a2545;color:#d2ccff}.bottom button span{display:block;font-size:20px;margin-bottom:3px}
+.profile{display:flex;align-items:center;gap:13px}.big-avatar{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#48c6c8);font-size:26px}
+.badges{display:flex;gap:9px;flex-wrap:wrap}.badge{font-size:24px;padding:10px;min-width:52px;text-align:center;border-radius:13px;background:var(--panel2);border:1px solid var(--line)}.locked{opacity:.35;filter:grayscale(1)}
+.wheel-wrap{display:grid;place-items:center;padding:16px 0}
+.wheel{width:210px;height:210px;border-radius:50%;border:8px solid #302a50;background:conic-gradient(#8b7cff 0 60deg,#273147 60deg 120deg,#48aeb5 120deg 180deg,#273147 180deg 240deg,#a17bd7 240deg 300deg,#273147 300deg);display:grid;place-items:center;transition:transform 2s cubic-bezier(.12,.7,.12,1);box-shadow:0 0 30px #8b7cff20}
+.wheel-center{width:82px;height:82px;border-radius:50%;background:#111622;border:5px solid #3a345d;display:grid;place-items:center;font-size:30px}
+.result{text-align:center;min-height:26px;color:#c9c1ff;font-weight:700;margin:7px 0 15px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">down<span>.</span>chat</div><div class="avatar">D</div></header>
+
+<section class="page active" id="chats">
+<h1>Сообщения</h1><p class="sub">Твои разговоры — в одном месте.</p>
+<input class="search" id="search" placeholder="⌕  Поиск чатов">
+<div class="section">Недавние</div>
+<div id="chatList">
+<div class="card chat" data-name="Команда Down Chat"><div class="person">🌙</div><div class="chat-info"><b>Команда Down Chat</b><small>Добро пожаловать в Down Chat!</small></div></div>
+<div class="card chat" data-name="Избранное"><div class="person">⭐</div><div class="chat-info"><b>Избранное</b><small>Сохраняй важные сообщения</small></div></div>
+</div>
+<button class="primary" id="newChat">＋ Новый чат</button>
+<div class="notice">Демо-режим: настоящие аккаунты и отправка сообщений пока не подключены.</div>
+</section>
+
+<section class="page" id="people">
+<h1>Люди</h1><p class="sub">Общайся со знакомыми.</p>
+<div class="card chat"><div class="person">🛡️</div><div><b>Безопасное общение</b><div class="muted">Добавляй только знакомых людей.</div></div></div>
+<div class="card"><b>Приглашения</b><p class="muted">В следующей версии появятся личные коды приглашения.</p><button class="secondary" id="invite">Мой код</button></div>
+</section>
+
+<section class="page" id="drops">
+<h1>Бесплатные дропы</h1><p class="sub">Получи случайный значок дня.</p>
+<div class="card">
+<div class="wheel-wrap"><div class="wheel" id="wheel"><div class="wheel-center">🎁</div></div></div>
+<div class="result" id="result">Нажми кнопку и получи значок</div>
+<button class="primary" id="spin">Крутить бесплатно</button>
+<p class="muted" style="text-align:center;margin-bottom:0">Одна бесплатная попытка в день.</p>
+</div>
+<div class="section">Коллекция</div>
+<div class="card"><div class="badges" id="collection"><span class="badge">🌙</span><span class="badge">⭐</span><span class="badge locked">🚀</span><span class="badge locked">🪐</span><span class="badge locked">💎</span><span class="badge locked">👾</span></div></div>
+<div class="notice">Крутилка только для бесплатных декоративных значков. Никаких ставок, денег или покупок.</div>
+</section>
+
+<section class="page" id="profile">
+<h1>Профиль</h1><p class="sub">Твоя страница Down Chat.</p>
+<div class="card profile"><div class="big-avatar">D</div><div><b>Пользователь Down</b><div class="muted">@down_user</div></div></div>
+<div class="card"><b>Мои значки</b><p class="muted">Твои значки будут отображаться здесь.</p><div class="badges" id="profileCollection"><span class="badge">🌙</span></div></div>
+<div class="card"><b>Безопасность</b><p class="muted">В будущей версии добавим блокировку, жалобы и настройки приватности.</p></div>
+</section>
+</div>
+
+<nav class="bottom" id="nav">
+<button class="active" data-page="chats"><span>💬</span>Чаты</button>
+<button data-page="people"><span>👥</span>Люди</button>
+<button data-page="drops"><span>🎁</span>Дропы</button>
+<button data-page="profile"><span>👤</span>Профиль</button>
+</nav>
+<script>
+(function(){
+ const pageButtons=[...document.querySelectorAll('#nav button')];
+ pageButtons.forEach(btn=>btn.addEventListener('click',()=>{
+   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.page));
+   pageButtons.forEach(b=>b.classList.toggle('active',b===btn));
+ }));
+ document.getElementById('search').addEventListener('input',e=>{
+   const q=e.target.value.toLocaleLowerCase();
+   document.querySelectorAll('#chatList .chat').forEach(c=>{
+     c.style.display=c.dataset.name.toLocaleLowerCase().includes(q)?'flex':'none';
+   });
+ });
+ document.getElementById('newChat').addEventListener('click',()=>alert('Новый чат появится после подключения аккаунтов.'));
+ document.getElementById('invite').addEventListener('click',()=>alert('Коды приглашений появятся в следующей версии.'));
+ const icons=['🌙','⭐','🚀','🪐','💎','👾','☄️','🧊'];
+ const dateKey=new Date().toLocaleDateString('en-CA');
+ const storageKey='downchat-v2-drop-'+dateKey;
+ const spinButton=document.getElementById('spin');
+ const result=document.getElementById('result');
+ const wheel=document.getElementById('wheel');
+ function showPrize(icon){
+   result.textContent='Твой значок дня: '+icon;
+   spinButton.disabled=true;
+   spinButton.textContent='Уже получено сегодня';
+   const badge=document.createElement('span');badge.className='badge';badge.textContent=icon;
+   document.getElementById('collection').appendChild(badge);
+   const profileBadge=badge.cloneNode(true);
+   document.getElementById('profileCollection').appendChild(profileBadge);
+ }
+ let saved=null;
+ try{saved=localStorage.getItem(storageKey)}catch(e){}
+ if(saved)showPrize(saved);
+ spinButton.addEventListener('click',()=>{
+   if(spinButton.disabled)return;
+   spinButton.disabled=true;
+   const prize=icons[Math.floor(Math.random()*icons.length)];
+   wheel.style.transform='rotate('+(1440+Math.floor(Math.random()*360))+'deg)';
+   result.textContent='Крутится...';
+   window.setTimeout(()=>{
+     try{localStorage.setItem(storageKey,prize)}catch(e){}
+     showPrize(prize);
+   },2100);
+ });
+})();
+</script>
+</body>
+</html>
